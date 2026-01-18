@@ -1,0 +1,565 @@
+{% schema %}
+{
+  "name": "Popup Redirecionamento V2",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Configurações Gerais"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Ativar Popup",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem Lateral"
+    },
+    {
+      "type": "color",
+      "id": "btn_color",
+      "label": "Cor dos Botões",
+      "default": "#0177b1"
+    },
+    {
+      "type": "number",
+      "id": "delay_seconds",
+      "label": "Delay (segundos)",
+      "default": 5,
+      "info": "Tempo de espera antes do popup aparecer"
+    },
+    {
+      "type": "number",
+      "id": "scroll_percentage",
+      "label": "Scroll % para exibir",
+      "default": 30,
+      "info": "Porcentagem de scroll para mostrar o popup"
+    },
+    {
+      "type": "header",
+      "content": "Passo 1 (Captura)"
+    },
+    {
+      "type": "text",
+      "id": "title_step1",
+      "label": "Título Passo 1",
+      "default": "GET $10 OFF & Find the relief that's right for you."
+    },
+    {
+      "type": "text",
+      "id": "subtitle_step1",
+      "label": "Subtítulo Passo 1",
+      "default": "Subscribe and get an additional $10 OFF your first patch!"
+    },
+    {
+      "type": "text",
+      "id": "btn_step1_text",
+      "label": "Texto Botão Passo 1",
+      "default": "GET $10 OFF"
+    },
+    {
+      "type": "header",
+      "content": "Passo 2 (Cupom & Ação)"
+    },
+    {
+      "type": "text",
+      "id": "title_step2",
+      "label": "Título Passo 2",
+      "default": "GET 25% OFF & $10 OFF & Find the relief that's right for you."
+    },
+    {
+      "type": "textarea",
+      "id": "text_step2",
+      "label": "Texto Passo 2",
+      "default": "Welcome! Use the code below at checkout to get 25% OFF your first patch."
+    },
+    {
+      "type": "text",
+      "id": "coupon_code",
+      "label": "Código do Cupom",
+      "default": "RELIEFNOW"
+    },
+    {
+      "type": "text",
+      "id": "btn_step2_text",
+      "label": "Texto Botão Final (Redirect)",
+      "default": "GET RELIEF"
+    },
+    {
+      "type": "text",
+      "id": "redirect_url",
+      "label": "Link de Redirecionamento",
+      "info": "Cole o link completo ou o caminho relativo",
+      "default": "/collections/main-site-collection/products/tri-fit-4-5-aqual"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Popup Redirecionamento V2"
+    }
+  ]
+}
+{% endschema %}
+
+{% if section.settings.enable_popup %}
+<div id="custom-email-popup" class="cep-overlay" style="display: none;">
+  <div class="cep-modal">
+    <button type="button" class="cep-close" aria-label="Fechar popup">&times;</button>
+
+    <div class="cep-content-grid">
+      <div class="cep-image-col">
+        {% if section.settings.image %}
+          {{ section.settings.image | image_url: width: 800 | image_tag:
+            loading: 'lazy',
+            widths: '375, 550, 750, 1100',
+            alt: 'Relief Patch'
+          }}
+        {% else %}
+          <img
+            src="https://cdn.shopify.com/s/files/1/0758/5035/0628/files/d83cc8c2-4586-42e4-bc6f-965cbfef04a8.jpg?v=1767520766"
+            loading="lazy"
+            width="600"
+            height="800"
+            alt="Relief Patch"
+          >
+        {% endif %}
+      </div>
+
+      <div class="cep-form-col">
+
+        <div id="cep-step-1" class="cep-step-wrapper">
+          <h2 class="cep-title">
+            {{ section.settings.title_step1 | replace: "that's right for you.", "<em>that's right for you.</em>" }}
+          </h2>
+          <p class="cep-subtitle">{{ section.settings.subtitle_step1 }}</p>
+
+          <form id="fake-effort-form" class="cep-form">
+            <input type="email" id="user-email-input" placeholder="Enter your email address" required autocomplete="email">
+            <button type="submit" style="background-color: {{ section.settings.btn_color }};">
+              {{ section.settings.btn_step1_text }}
+            </button>
+          </form>
+
+          <button type="button" class="cep-nothanks">No thanks.</button>
+        </div>
+
+        <div id="cep-step-2" class="cep-step-wrapper" style="display: none;">
+          <h2 class="cep-title">
+            {{ section.settings.title_step2 | replace: "that's right for you.", "<em>that's right for you.</em>" }}
+          </h2>
+          <p class="cep-subtitle">{{ section.settings.text_step2 }}</p>
+
+          <div class="cep-coupon-box">
+            <span class="cep-code-text">{{ section.settings.coupon_code }}</span>
+            <span class="cep-copy-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </span>
+            <div class="cep-tooltip">Copied!</div>
+          </div>
+
+          <button type="button" id="final-redirect-btn" class="cep-btn-final" style="background-color: {{ section.settings.btn_color }};">
+            {{ section.settings.btn_step2_text }}
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- Estilos Gerais --- */
+  .cep-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(20, 20, 20, 0.6);
+    z-index: 2147483647;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .cep-overlay.cep-show {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cep-modal {
+    background: #fff;
+    width: 90%;
+    max-width: 850px;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+  }
+
+  .cep-overlay.cep-show .cep-modal {
+    transform: scale(1);
+  }
+
+  .cep-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 10;
+    color: #888;
+    transition: color 0.2s;
+  }
+
+  .cep-close:hover {
+    color: #333;
+  }
+
+  .cep-content-grid {
+    display: flex;
+    flex-direction: row;
+    min-height: 500px;
+  }
+
+  /* Coluna Imagem */
+  .cep-image-col {
+    flex: 1;
+    position: relative;
+    background-color: #f4f4f4;
+  }
+
+  .cep-image-col img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Coluna Conteúdo */
+  .cep-form-col {
+    flex: 1;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    background: #fff;
+  }
+
+  .cep-step-wrapper {
+    width: 100%;
+  }
+
+  /* Tipografia */
+  .cep-title {
+    font-family: "Caslon", "Garamond", serif;
+    font-size: 26px;
+    line-height: 1.2;
+    color: #1c1d1d;
+    margin-bottom: 15px;
+    font-weight: 400;
+  }
+
+  .cep-title em {
+    font-style: italic;
+    color: #0177b1;
+    font-family: "Caslon", serif;
+  }
+
+  .cep-subtitle {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    margin-bottom: 25px;
+    color: #1c1d1d;
+  }
+
+  /* Inputs e Botões Gerais */
+  .cep-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .cep-form input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #000;
+    border-radius: 6px;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+
+  .cep-form button,
+  .cep-btn-final {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+    text-align: center;
+    display: block;
+  }
+
+  .cep-form button:hover,
+  .cep-btn-final:hover {
+    opacity: 0.9;
+  }
+
+  .cep-nothanks {
+    margin-top: 15px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #555;
+    font-size: 14px;
+    text-decoration: underline;
+    width: 100%;
+    text-align: center;
+    transition: color 0.2s;
+  }
+
+  .cep-nothanks:hover {
+    color: #333;
+  }
+
+  /* --- Estilos do CUPOM (Passo 2) --- */
+  .cep-coupon-box {
+    border: 2px dashed #0177b1;
+    background-color: #f0f8fc;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .cep-coupon-box:hover {
+    background-color: #e1f1f9;
+  }
+
+  .cep-code-text {
+    font-family: monospace;
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    letter-spacing: 1px;
+  }
+
+  .cep-copy-icon {
+    color: #0177b1;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Tooltip de "Copiado" */
+  .cep-tooltip {
+    position: absolute;
+    right: 10px;
+    top: -30px;
+    background: #333;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .cep-tooltip.show {
+    opacity: 1;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .cep-content-grid {
+      flex-direction: column;
+    }
+
+    .cep-image-col {
+      height: 200px;
+      flex: none;
+    }
+
+    .cep-modal {
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .cep-form-col {
+      padding: 20px;
+    }
+
+    .cep-title {
+      font-size: 22px;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  'use strict';
+
+  var POPUP_SHOWN_KEY = 'cep_popup_shown';
+  var DELAY_MS = {{ section.settings.delay_seconds | default: 5 }} * 1000;
+  var SCROLL_PERCENTAGE = {{ section.settings.scroll_percentage | default: 30 }};
+
+  // Verifica se popup já foi mostrado
+  if (localStorage.getItem(POPUP_SHOWN_KEY) === 'true') {
+    return; // Não mostra novamente
+  }
+
+  var popup = document.getElementById('custom-email-popup');
+  var step1 = document.getElementById('cep-step-1');
+  var step2 = document.getElementById('cep-step-2');
+  var closeBtn = document.querySelector('.cep-close');
+  var noThanksBtn = document.querySelector('.cep-nothanks');
+  var form = document.getElementById('fake-effort-form');
+  var finalBtn = document.getElementById('final-redirect-btn');
+  var couponBox = document.querySelector('.cep-coupon-box');
+
+  var popupShown = false;
+  var timeoutId = null;
+
+  // Função para mostrar popup
+  function showPopup() {
+    if (popupShown) return;
+    popupShown = true;
+
+    popup.classList.add('cep-show');
+    localStorage.setItem(POPUP_SHOWN_KEY, 'true');
+
+    // Remove listeners após mostrar
+    window.removeEventListener('scroll', checkScroll);
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+
+  // Função para fechar popup
+  function closePopup() {
+    popup.classList.remove('cep-show');
+    setTimeout(function() {
+      popup.style.display = 'none';
+    }, 300);
+  }
+
+  // Verifica scroll
+  function checkScroll() {
+    var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    var scrollPercent = (scrollTop / docHeight) * 100;
+
+    if (scrollPercent >= SCROLL_PERCENTAGE) {
+      showPopup();
+    }
+  }
+
+  // Evento de fechar
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closePopup);
+  }
+
+  if (noThanksBtn) {
+    noThanksBtn.addEventListener('click', closePopup);
+  }
+
+  // Fechar ao clicar fora
+  popup.addEventListener('click', function(e) {
+    if (e.target === popup) {
+      closePopup();
+    }
+  });
+
+  // Passo 1 -> Passo 2
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var emailInput = document.getElementById('user-email-input');
+      if (emailInput && emailInput.value) {
+        step1.style.display = 'none';
+        step2.style.display = 'block';
+      }
+    });
+  }
+
+  // Copiar cupom
+  if (couponBox) {
+    couponBox.addEventListener('click', function() {
+      var code = '{{ section.settings.coupon_code }}';
+      var tooltip = document.querySelector('.cep-tooltip');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function() {
+          tooltip.classList.add('show');
+          setTimeout(function() {
+            tooltip.classList.remove('show');
+          }, 2000);
+        }).catch(function(err) {
+          console.error('Erro ao copiar:', err);
+        });
+      } else {
+        // Fallback para navegadores antigos
+        var textArea = document.createElement('textarea');
+        textArea.value = code;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+
+        try {
+          document.execCommand('copy');
+          tooltip.classList.add('show');
+          setTimeout(function() {
+            tooltip.classList.remove('show');
+          }, 2000);
+        } catch (err) {
+          console.error('Erro ao copiar:', err);
+        }
+
+        document.body.removeChild(textArea);
+      }
+    });
+  }
+
+  // Redirect final
+  if (finalBtn) {
+    finalBtn.addEventListener('click', function() {
+      window.location.href = '{{ section.settings.redirect_url }}';
+    });
+  }
+
+  // Inicializa triggers (delay + scroll)
+  timeoutId = setTimeout(showPopup, DELAY_MS);
+  window.addEventListener('scroll', checkScroll);
+
+})();
+</script>
+{% endif %}
